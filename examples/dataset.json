@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "dataset": "synthetic_example",
+  "metric_crs": "EPSG:32632",
+  "network": {
+    "edges": "network.csv",
+    "source_crs": "EPSG:32632",
+    "fields": {"geometry": "wkt"}
+  },
+  "trajectories": {
+    "path": "trajectories.csv",
+    "source_crs": "EPSG:32632",
+    "sample_interval_s": 3,
+    "synthetic": true
+  },
+  "matching": {"mode": "M4", "sigma": 10, "r": 30, "k": 8},
+  "output": {
+    "path": "../results/example/match.csv",
+    "format": "csv",
+    "viewer": "../results/viewer/example"
+  },
+  "viewer": {"title": "Example road network", "attribution": "Synthetic demonstration data"}
+}

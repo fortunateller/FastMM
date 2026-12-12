@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bishe-fmm"
+version = "0.1.0"
+description = "Independent Python map matching research implementation"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = ["geopandas>=1.0", "numpy>=2", "pandas>=2", "shapely>=2.1", "pyproj>=3", "scipy>=1.14", "matplotlib>=3.9", "fonttools>=4", "pillow>=10", "networkx>=3.4", "rtree>=1.0", "psutil>=6", "pyarrow>=15", "pyogrio>=0.9"]
+
+[project.urls]
+Homepage = "https://github.com/fortunateller/FastMM"
+Repository = "https://github.com/fortunateller/FastMM"
+Documentation = "https://github.com/fortunateller/FastMM/blob/main/docs/DATA_INTERFACE.md"
+Issues = "https://github.com/fortunateller/FastMM/issues"
+
+[tool.setuptools.packages.find]
+include = ["fmm*"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "..", "../road_viewer"]
+testpaths = ["../tests"]
+markers = ["integration: exercise file and pipeline interfaces", "gate_group(number): W7-T4 data-foundation acceptance group 1 through 8"]

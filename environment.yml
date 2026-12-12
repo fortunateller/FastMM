@@ -1,0 +1,37 @@
+# W1-T1: direct dependencies only; resolved win-64 builds are in help/environment_20261023_01/.
+# Create at <project>/.conda-env; do not clone base or move an existing prefix.
+name: bishe
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  # Graph, numerical computing, spatial I/O and experiments.
+  - numpy>=1.26,<3
+  - pandas>=2,<3
+  - scipy
+  - networkx
+  - shapely>=2,<3
+  - geopandas>=1,<2
+  - pyogrio>=0.9,<1
+  - pyproj>=3.6,<4
+  - rtree
+  - libspatialindex
+  - pyarrow
+  - psutil
+  - tqdm
+  - pytest
+  # Headless figures, OSM acquisition and HTML maps.
+  - matplotlib-base
+  - osmnx
+  - folium
+  # Project document/figure processing; no Word COM or Cygwin Python bindings.
+  - python-docx
+  - python-pptx
+  - pymupdf
+  - pypdf
+  - pdfplumber
+  - reportlab
+  - pillow
+  - lxml

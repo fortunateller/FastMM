@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4ef">
+  <title>路网 · 离线浏览器</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="map-shell" aria-label="路网浏览器">
+    <canvas id="map" tabindex="0" aria-label="路网地图。拖动平移，滚轮或加减号缩放，方向键平移，Home 返回路网范围。"></canvas>
+    <header class="identity panel">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24 12 7l8 18L29 8M4 16h24"/></svg>
+      <div><h1 id="network-title">路网</h1><p>离线浏览器 <span class="dot" aria-hidden="true"></span> Road Viewer</p><p id="display-caption">路网分级/限量显示</p></div>
+    </header>
+
+    <div class="inspection-panels">
+    <section class="matching panel" aria-labelledby="matching-title">
+      <button id="matching-toggle" class="panel-heading" aria-expanded="true" aria-controls="matching-content">
+        <span id="matching-title">匹配结果</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5"/></svg>
+      </button>
+      <div id="matching-content">
+        <label class="field-label" for="match-select">实验记录</label>
+        <select id="match-select" disabled><option>正在读取结果…</option></select>
+        <div id="trajectory-controls" hidden>
+          <label class="field-label" for="trajectory-status">轨迹状态</label>
+          <select id="trajectory-status"><option value="all">全部轨迹</option><option value="matched">匹配成功</option><option value="failed">未完成匹配</option></select>
+          <label class="field-label" for="trajectory-select">选择轨迹段</label>
+          <select id="trajectory-select" disabled></select>
+          <div class="batch-navigation"><button id="batch-prev" aria-label="上一页轨迹">上一页</button><span id="batch-page" role="status"></span><button id="batch-next" aria-label="下一页轨迹">下一页</button></div>
+          <p id="batch-scope" class="layer-note">每页20段，每次仅加载所选轨迹。</p>
+          <details id="case-filters" hidden><summary>代表片段筛选</summary>
+            <div class="case-filter-grid">
+              <label>区域网格<select id="case-region"><option value="all">全部</option></select></label>
+              <label>主要路型<select id="case-road"><option value="all">全部</option></select></label>
+              <label>采样间隔<select id="case-interval"><option value="all">全部</option></select></label>
+              <label>匹配偏移<select id="case-error"><option value="all">全部</option></select></label>
+            </div><p class="layer-note">网格为研究窗口，非行政区；偏移筛选只计算完整匹配。</p>
+          </details>
+        </div>
+        <p id="match-message" class="layer-note" role="status">路网就绪后加载匹配结果</p>
+        <button id="match-retry" class="text-button" hidden>重新读取结果</button>
+        <div id="match-details" hidden>
+          <p id="match-caption" class="match-caption"></p>
+          <p id="match-outcome" class="layer-note" role="status" hidden></p>
+          <div class="match-toolbar"><button id="match-fit" class="primary-button">定位轨迹</button><span id="match-completion"></span></div>
+          <div class="overlay-toggles">
+            <label class="layer-row"><input data-match-layer="gps" type="checkbox" checked><span class="legend gps-legend"></span><span>观测点</span></label>
+            <label class="layer-row"><input data-match-layer="route" type="checkbox" checked><span class="legend route-legend"></span><span>匹配路径</span></label>
+            <label class="layer-row"><input data-match-layer="projected" type="checkbox" checked><span class="legend projected-legend"></span><span>投影点</span></label>
+            <label class="layer-row"><input data-match-layer="errors" type="checkbox"><span class="legend error-legend"></span><span>误差连线</span></label>
+          </div>
+          <div id="color-tools" hidden>
+            <label class="layer-row"><input id="edge-colors" type="checkbox" checked><span>按 eid 稳定着色</span></label>
+            <label class="field-label" for="edge-select">路径路段（也可点击地图路径）</label>
+            <select id="edge-select"><option value="">选择路段</option></select>
+          </div>
+          <label id="diagnostic-control" class="layer-row" hidden><input id="diagnostics-visible" type="checkbox" checked><span class="diagnostic-legend"></span><span>候选诊断，不代表完整路径</span></label>
+          <dl class="match-metrics"><div><dt>路径长度</dt><dd id="match-length"></dd></div><div><dt>平均误差</dt><dd id="match-mean"></dd></div><div><dt>最大误差</dt><dd id="match-max"></dd></div></dl>
+          <div class="point-heading"><strong>观测点检查</strong><span id="point-count"></span></div>
+          <div class="point-navigation"><button id="point-prev" aria-label="上一观测点">上一点</button><select id="point-select" aria-label="选择观测点"></select><button id="point-next" aria-label="下一观测点">下一点</button></div>
+          <dl class="point-details"><div><dt>观测时间</dt><dd id="point-time"></dd></div><div><dt id="point-edge-label">匹配边 ID</dt><dd id="point-edge"></dd></div><div><dt id="point-error-label">投影误差</dt><dd id="point-error"></dd></div><div><dt>数据来源</dt><dd id="point-source"></dd></div></dl>
+          <details id="graph-version-details" hidden><summary>算法图版本</summary><code id="graph-version"></code></details>
+          <p class="layer-note">点击地图上的点或逐点检查。虚线连接观测位置；实线沿路网恢复。完成率不代表准确率。</p>
+        </div>
+      </div>
+    </section>
+    <section class="layers panel" aria-labelledby="layers-title">
+      <button id="layers-toggle" class="panel-heading" aria-expanded="true" aria-controls="layer-content">
+        <span id="layers-title">道路图层</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5"/></svg>
+      </button>
+      <div id="layer-content">
+        <label class="layer-row"><input id="roads-visible" type="checkbox" checked><span>显示道路</span></label>
+        <div id="road-layers"></div>
+        <label class="layer-row place-toggle"><input id="place-labels" type="checkbox" checked><span>区域名称</span></label>
+        <p class="layer-note" id="detail-note">放大地图，逐级显示道路细节</p>
+      </div>
+    </section>
+    </div>
+
+    <section id="edge-inspector" class="edge-inspector panel" aria-label="路段信息" hidden>
+      <div class="edge-inspector-heading"><strong id="edge-title">路段信息</strong><button id="edge-close">关闭</button></div>
+      <dl class="point-details"><div><dt>路段全长</dt><dd id="edge-length"></dd></div><div><dt>本段行驶长度</dt><dd id="edge-traversed"></dd></div><div><dt>观测平均偏移</dt><dd id="edge-offset"></dd></div><div><dt>路径位置</dt><dd id="edge-occurrences"></dd></div><div><dt>观测序号</dt><dd id="edge-observations"></dd></div><div><dt>本包轨迹段 ID</dt><dd id="edge-trajectories"></dd></div></dl>
+      <p class="layer-note">长度来自米制道路几何；没有观测投影的连接边不计算偏移。相同 eid 使用同色，颜色可能重复。</p>
+    </section>
+
+    <nav class="map-controls" aria-label="地图操作">
+      <div class="control-group panel">
+        <button id="zoom-in" title="放大 (+)" aria-label="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="zoom-out" title="缩小 (-)" aria-label="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </div>
+      <button id="fit" class="panel" title="返回路网范围 (Home)" aria-label="返回路网范围"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></button>
+      <button id="fullscreen" class="panel" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+      <div class="north" aria-label="地图正上方为北"><b>N</b><svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 3 25l7-6 7 6Z"/></svg></div>
+    </nav>
+
+    <div id="welcome" class="loading panel" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <div><strong id="welcome-title">正在打开路网</strong><p id="welcome-text">首次加载正在建立空间索引，请稍候…</p></div>
+      <button id="reload" hidden>重新连接</button>
+    </div>
+
+    <footer class="map-footer">
+      <div class="scale-area"><div id="scale-line"><span id="scale-text">5 km</span></div><span id="zoom-level">缩放 —</span></div>
+      <div class="status-strip panel"><span id="status" role="status">等待路网加载</span><button id="retry" hidden>重试</button><span id="coordinates">WGS84</span></div>
+      <div class="footer-bottom"><span id="dataset-summary">本地路网 · 无需联网</span><span class="gestures">拖动平移 · 滚轮缩放 · 双击放大</span><span id="attribution"></span></div>
+    </footer>
+  </main>
+  <script type="module" src="/map.js"></script>
+</body>
+</html>
